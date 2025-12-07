@@ -60,15 +60,18 @@ function load(file)
 end
 
 function period(c::Currency, df::AbstractDataFrame; details=false)
-	gain = sum(df.Gains)
+	gain = sum(max(0c, g) for g in df.Gains)
+	loss = sum(max(0c, -g) for g in df.Gains)
 	proceeds = sum(df.Proceeds)
 	cols = propertynames(df)
 
 	if details
 		show(df; allrows=true, allcols=true, summary=false, eltypes=false, show_row_number=false, vlines=:all, newline_at_end=true, hlines=[:begin, :header, :end])
 	end
-	println("Gain/Loss: ", gain)
-	println("Tax: ", max(0c, gain) * Tax)
+	println("Gains: ", gain)
+	println("Losses: ", loss)
+	println("Net: ", gain - loss)
+	println("Tax: ", max(0c, gain - loss) * Tax)
 	println("Proceeds: ", proceeds)
 
 	gain
